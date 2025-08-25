@@ -5,8 +5,9 @@ import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { suggestWeatherEvents, SuggestWeatherEventsInput } from "@/ai/flows/suggest-weather-events";
-import { Loader, Wand2, Wind } from "lucide-react";
+import { Loader, Wand2, Wind, PlusCircle, X } from "lucide-react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../ui/select";
+import { Badge } from "../ui/badge";
 
 export function WeatherEventSuggester() {
   const [input, setInput] = useState<SuggestWeatherEventsInput>({
@@ -15,6 +16,7 @@ export function WeatherEventSuggester() {
     year: "2024",
   });
   const [suggestions, setSuggestions] = useState<string[]>([]);
+  const [activeEvents, setActiveEvents] = useState<string[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -38,6 +40,18 @@ export function WeatherEventSuggester() {
     }
   };
 
+  const addEvent = (event: string) => {
+    if (!activeEvents.includes(event)) {
+      setActiveEvents([...activeEvents, event]);
+    }
+    setSuggestions(suggestions.filter(s => s !== event));
+  };
+  
+  const removeEvent = (event: string) => {
+    setActiveEvents(activeEvents.filter(e => e !== event));
+  };
+
+
   return (
     <div className="p-4 border rounded-lg space-y-4 bg-background">
       <div className="flex justify-between items-start">
@@ -51,6 +65,23 @@ export function WeatherEventSuggester() {
             </p>
         </div>
       </div>
+
+       {activeEvents.length > 0 && (
+        <div className="space-y-2">
+          <Label>Active Weather Events</Label>
+          <div className="flex flex-wrap gap-2">
+            {activeEvents.map((event, index) => (
+              <Badge key={index} variant="secondary" className="flex items-center gap-1.5">
+                {event}
+                <button onClick={() => removeEvent(event)} className="hover:text-destructive">
+                    <X className="h-3 w-3" />
+                </button>
+              </Badge>
+            ))}
+          </div>
+        </div>
+      )}
+
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         <div className="space-y-2">
           <Label htmlFor="location">Location</Label>
@@ -98,11 +129,16 @@ export function WeatherEventSuggester() {
       {suggestions.length > 0 && (
         <div className="space-y-2 pt-4">
           <h5 className="font-semibold">Suggested Events:</h5>
-          <ul className="list-disc list-inside space-y-1 text-sm text-muted-foreground">
+          <ul className="space-y-1 text-sm text-muted-foreground">
             {suggestions.map((event, index) => (
-              <li key={index} className="flex items-center gap-2">
-                <Wind className="h-4 w-4 text-primary" />
-                {event}
+              <li key={index} className="flex items-center justify-between gap-2 p-2 hover:bg-muted/50 rounded-md">
+                <div className="flex items-center gap-2">
+                  <Wind className="h-4 w-4 text-primary" />
+                  {event}
+                </div>
+                <Button variant="ghost" size="icon" className="h-6 w-6" onClick={() => addEvent(event)}>
+                  <PlusCircle className="h-4 w-4" />
+                </Button>
               </li>
             ))}
           </ul>

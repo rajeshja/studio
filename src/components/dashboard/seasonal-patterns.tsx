@@ -10,10 +10,13 @@ import {
 } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { Slider } from "@/components/ui/slider";
-import { CalendarDays, Tag } from "lucide-react";
+import { CalendarDays, Tag, X } from "lucide-react";
 import { Badge } from "../ui/badge";
 import { Input } from "../ui/input";
 import { Switch } from "../ui/switch";
+import { Button } from "../ui/button";
+import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover";
+import { Checkbox } from "../ui/checkbox";
 
 const initialPatterns = [
   {
@@ -26,18 +29,31 @@ const initialPatterns = [
   {
     name: "Winter Holidays",
     period: "11-20 to 12-31",
-    categories: ["Grocery", "Beverages", "Merchandise"],
+    categories: ["Grocery", "General Merchandise"],
     impact: 2.5,
     active: true,
   },
   {
     name: "Summer Peak",
     period: "06-01 to 08-31",
-    categories: ["Beverages", "Produce", "Frozen"],
+    categories: ["Grocery", "General Merchandise"],
     impact: 1.4,
     active: true,
   },
 ];
+
+const allCategories = [
+    "Grocery",
+    "Health & Beauty",
+    "Household",
+    "Pharmacy",
+    "General Merchandise",
+    "Produce",
+    "Dairy",
+    "Meat & Seafood",
+    "Pantry"
+];
+
 
 export function SeasonalPatterns() {
   const [patterns, setPatterns] = useState(initialPatterns);
@@ -47,6 +63,25 @@ export function SeasonalPatterns() {
   const handlePatternImpactChange = (index: number, value: number) => {
     const newPatterns = [...patterns];
     newPatterns[index].impact = value;
+    setPatterns(newPatterns);
+  };
+  
+  const handleCategoryChange = (index: number, category: string, isChecked: boolean) => {
+    const newPatterns = [...patterns];
+    const currentCategories = newPatterns[index].categories;
+    if (isChecked) {
+      if (!currentCategories.includes(category)) {
+        newPatterns[index].categories = [...currentCategories, category];
+      }
+    } else {
+      newPatterns[index].categories = currentCategories.filter(c => c !== category);
+    }
+    setPatterns(newPatterns);
+  };
+  
+  const removeCategory = (patternIndex: number, category: string) => {
+    const newPatterns = [...patterns];
+    newPatterns[patternIndex].categories = newPatterns[patternIndex].categories.filter(c => c !== category);
     setPatterns(newPatterns);
   };
 
@@ -84,8 +119,33 @@ export function SeasonalPatterns() {
                 </div>
                 <div>
                     <Label className="text-sm font-normal mb-2 block">Affected Categories</Label>
-                    <div className="flex flex-wrap gap-2">
-                        {pattern.categories.map(cat => <Badge key={cat} variant="outline">{cat}</Badge>)}
+                    <div className="flex flex-wrap gap-2 items-center">
+                        {pattern.categories.map(cat => (
+                            <Badge key={cat} variant="outline" className="flex items-center gap-1.5">
+                                {cat}
+                                <button onClick={() => removeCategory(index, cat)} className="hover:text-destructive">
+                                    <X className="h-3 w-3" />
+                                </button>
+                            </Badge>
+                        ))}
+                         <Popover>
+                            <PopoverTrigger asChild>
+                                <Button variant="outline" size="sm" className="h-6 px-2 text-xs">+</Button>
+                            </PopoverTrigger>
+                            <PopoverContent className="p-2">
+                               <div className="grid gap-2">
+                                {allCategories.map(cat => (
+                                    <Label key={cat} className="flex items-center gap-2 font-normal p-2 hover:bg-muted/50 rounded-md">
+                                        <Checkbox 
+                                            checked={pattern.categories.includes(cat)}
+                                            onCheckedChange={(checked) => handleCategoryChange(index, cat, !!checked)}
+                                        />
+                                        {cat}
+                                    </Label>
+                                ))}
+                               </div>
+                            </PopoverContent>
+                        </Popover>
                     </div>
                 </div>
               </div>
@@ -139,24 +199,28 @@ export function SeasonalPatterns() {
                       onCheckedChange={(checked) => setFlashSales({...flashSales, enabled: checked})}
                     />
                 </div>
-                <div className="space-y-2">
-                    <Label htmlFor="flash-avg" className="text-sm font-normal">Avg. per month</Label>
-                    <Input 
-                      id="flash-avg" 
-                      type="number" 
-                      value={flashSales.avgPerMonth}
-                      onChange={(e) => setFlashSales({...flashSales, avgPerMonth: Number(e.target.value)})}
-                    />
-                </div>
-                 <div className="space-y-2">
-                    <Label className="text-sm font-normal">Social Media Boost: {flashSales.socialMediaBoost}x</Label>
-                    <Slider 
-                      value={[flashSales.socialMediaBoost]} 
-                      onValueChange={([val]) => setFlashSales({...flashSales, socialMediaBoost: val})}
-                      max={5} 
-                      step={0.1} 
-                    />
-                </div>
+                {flashSales.enabled && (
+                    <>
+                        <div className="space-y-2">
+                            <Label htmlFor="flash-avg" className="text-sm font-normal">Avg. per month</Label>
+                            <Input
+                                id="flash-avg"
+                                type="number"
+                                value={flashSales.avgPerMonth}
+                                onChange={(e) => setFlashSales({ ...flashSales, avgPerMonth: Number(e.target.value) })}
+                            />
+                        </div>
+                        <div className="space-y-2">
+                            <Label className="text-sm font-normal">Social Media Boost: {flashSales.socialMediaBoost}x</Label>
+                            <Slider
+                                value={[flashSales.socialMediaBoost]}
+                                onValueChange={([val]) => setFlashSales({ ...flashSales, socialMediaBoost: val })}
+                                max={5}
+                                step={0.1}
+                            />
+                        </div>
+                    </>
+                )}
             </div>
         </div>
 
