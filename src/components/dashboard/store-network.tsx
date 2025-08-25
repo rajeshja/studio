@@ -94,7 +94,7 @@ export function StoreNetwork() {
                   <TableCell>
                     <Input type="number" defaultValue={format.count} className="h-8 w-20" />
                   </TableCell>
-                  <TableCell>{`${format.sizeMin.toLocaleString()} - ${format.sizeMax.toLocaleString()}`}</TableCell>
+                  <TableCell>{`${format.sizeMin.toLocaleString("en-US")} - ${format.sizeMax.toLocaleString("en-US")}`}</TableCell>
                 </TableRow>
               ))}
             </TableBody>
