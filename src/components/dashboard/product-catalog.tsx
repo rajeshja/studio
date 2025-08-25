@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import {
   Card,
   CardContent,
@@ -19,8 +20,7 @@ import { Slider } from "@/components/ui/slider";
 import { Package } from "lucide-react";
 import { Switch } from "../ui/switch";
 
-export function ProductCatalog() {
-  const categories = [
+const initialCategories = [
     { 
       name: "Grocery", 
       percentage: 60,
@@ -31,11 +31,47 @@ export function ProductCatalog() {
         { name: "Pantry", percentage: 35, attributes: [{ label: "Shelf Stable", checked: true }] },
       ]
     },
-    { name: "Health & Beauty", percentage: 15 },
-    { name: "Household", percentage: 12 },
-    { name: "Pharmacy", percentage: 8 },
-    { name: "General Merchandise", percentage: 5 },
-  ];
+    { name: "Health & Beauty", percentage: 15, subcategories: [] },
+    { name: "Household", percentage: 12, subcategories: [] },
+    { name: "Pharmacy", percentage: 8, subcategories: [] },
+    { name: "General Merchandise", percentage: 5, subcategories: [] },
+];
+
+const initialBrands = [
+  { name: "National Brands", percentage: 60 },
+  { name: "Private Label", percentage: 25 },
+  { name: "Regional", percentage: 10 },
+  { name: "Premium", percentage: 5 },
+]
+
+export function ProductCatalog() {
+  const [totalProducts, setTotalProducts] = useState(25000);
+  const [categories, setCategories] = useState(initialCategories);
+  const [brands, setBrands] = useState(initialBrands);
+
+  const handleCategoryPercentageChange = (index: number, value: number) => {
+    const newCategories = [...categories];
+    newCategories[index].percentage = value;
+    setCategories(newCategories);
+  };
+  
+  const handleSubcategoryPercentageChange = (catIndex: number, subIndex: number, value: number) => {
+    const newCategories = [...categories];
+    newCategories[catIndex].subcategories[subIndex].percentage = value;
+    setCategories(newCategories);
+  };
+
+  const handleAttributeChange = (catIndex: number, subIndex: number, attrIndex: number, checked: boolean) => {
+    const newCategories = [...categories];
+    newCategories[catIndex].subcategories[subIndex].attributes[attrIndex].checked = checked;
+    setCategories(newCategories);
+  };
+
+  const handleBrandPercentageChange = (index: number, value: number) => {
+    const newBrands = [...brands];
+    newBrands[index].percentage = value;
+    setBrands(newBrands);
+  }
 
   return (
     <Card>
@@ -52,14 +88,19 @@ export function ProductCatalog() {
         <div className="grid grid-cols-2 gap-4">
           <div className="grid gap-3">
             <Label htmlFor="total-products">Total Products (SKUs)</Label>
-            <Input id="total-products" type="number" defaultValue="25000" />
+            <Input 
+              id="total-products" 
+              type="number" 
+              value={totalProducts} 
+              onChange={(e) => setTotalProducts(Number(e.target.value))} 
+            />
           </div>
         </div>
 
         <div className="grid gap-3">
           <Label>Category Distribution</Label>
           <Accordion type="single" collapsible className="w-full">
-            {categories.map((cat) => (
+            {categories.map((cat, catIndex) => (
               <AccordionItem value={cat.name} key={cat.name}>
                 <AccordionTrigger>
                   <div className="flex justify-between items-center w-full pr-4">
@@ -70,22 +111,32 @@ export function ProductCatalog() {
                 <AccordionContent className="pl-4 pr-1 space-y-4">
                   <div className="space-y-2">
                     <Label className="text-sm font-normal">Category Percentage</Label>
-                    <Slider defaultValue={[cat.percentage]} />
+                    <Slider 
+                      value={[cat.percentage]} 
+                      onValueChange={([val]) => handleCategoryPercentageChange(catIndex, val)}
+                    />
                   </div>
-                  {cat.subcategories && (
+                  {cat.subcategories && cat.subcategories.length > 0 && (
                      <div className="space-y-4 pt-2 border-t">
                       <h4 className="font-semibold text-sm">Subcategories</h4>
-                      {cat.subcategories.map(sub => (
+                      {cat.subcategories.map((sub, subIndex) => (
                         <div key={sub.name} className="space-y-3">
                            <div className="flex justify-between items-center w-full">
                             <span className="text-sm">{sub.name}</span>
                             <span className="text-sm text-muted-foreground">{sub.percentage}%</span>
                           </div>
-                          <Slider defaultValue={[sub.percentage]} />
-                          {sub.attributes && sub.attributes.map(attr => (
+                          <Slider 
+                            value={[sub.percentage]} 
+                            onValueChange={([val]) => handleSubcategoryPercentageChange(catIndex, subIndex, val)}
+                          />
+                          {sub.attributes && sub.attributes.map((attr, attrIndex) => (
                              <div key={attr.label} className="flex items-center justify-between">
                                <Label htmlFor={`${sub.name}-${attr.label}`} className="text-sm font-normal">{attr.label}</Label>
-                               <Switch id={`${sub.name}-${attr.label}`} defaultChecked={attr.checked} />
+                               <Switch 
+                                id={`${sub.name}-${attr.label}`} 
+                                checked={attr.checked} 
+                                onCheckedChange={(checked) => handleAttributeChange(catIndex, subIndex, attrIndex, checked)}
+                               />
                              </div>
                           ))}
                         </div>
@@ -103,22 +154,15 @@ export function ProductCatalog() {
           <div className="p-4 bg-muted/50 rounded-lg flex items-center gap-6">
             <div className="w-24 h-24 bg-background rounded-full flex items-center justify-center text-xs text-muted-foreground">Pie Chart</div>
             <div className="flex-1 grid gap-3">
-              <div>
-                <Label className="text-sm font-normal">National Brands (60%)</Label>
-                <Slider defaultValue={[60]} />
-              </div>
-              <div>
-                <Label className="text-sm font-normal">Private Label (25%)</Label>
-                <Slider defaultValue={[25]} />
-              </div>
-              <div>
-                <Label className="text-sm font-normal">Regional (10%)</Label>
-                <Slider defaultValue={[10]} />
-              </div>
-              <div>
-                <Label className="text-sm font-normal">Premium (5%)</Label>
-                <Slider defaultValue={[5]} />
-              </div>
+              {brands.map((brand, index) => (
+                 <div key={brand.name}>
+                  <Label className="text-sm font-normal">{brand.name} ({brand.percentage}%)</Label>
+                  <Slider 
+                    value={[brand.percentage]}
+                    onValueChange={([val]) => handleBrandPercentageChange(index, val)}
+                  />
+                </div>
+              ))}
             </div>
           </div>
         </div>

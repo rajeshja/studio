@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import {
   Card,
   CardContent,
@@ -21,21 +22,33 @@ import {
 import { Store } from "lucide-react";
 import Image from "next/image";
 
+const initialStoreFormats = [
+  { name: "Supermarket", count: 80, sizeMin: 20000, sizeMax: 60000 },
+  { name: "Convenience", count: 40, sizeMin: 1000, sizeMax: 3000 },
+  { name: "Warehouse", count: 20, sizeMin: 80000, sizeMax: 150000 },
+  { name: "Express", count: 10, sizeMin: 5000, sizeMax: 15000 },
+];
+
+const initialGeoClusters = [
+  { name: "Northeast", stores: 30, climate: "Temperate" },
+  { name: "Southeast", stores: 35, climate: "Subtropical" },
+  { name: "Midwest", stores: 25, climate: "Continental" },
+  { name: "West", stores: 35, climate: "Varied" },
+  { name: "Southwest", stores: 25, climate: "Arid" },
+];
+
 export function StoreNetwork() {
-  const storeFormats = [
-    { name: "Supermarket", count: 80, sizeMin: 20000, sizeMax: 60000 },
-    { name: "Convenience", count: 40, sizeMin: 1000, sizeMax: 3000 },
-    { name: "Warehouse", count: 20, sizeMin: 80000, sizeMax: 150000 },
-    { name: "Express", count: 10, sizeMin: 5000, sizeMax: 15000 },
-  ];
+  const [totalStores, setTotalStores] = useState(150);
+  const [distribution, setDistribution] = useState({ urban: 40, suburban: 40, rural: 20 });
+  const [storeFormats, setStoreFormats] = useState(initialStoreFormats);
   
-  const geoClusters = [
-    { name: "Northeast", stores: 30, climate: "Temperate" },
-    { name: "Southeast", stores: 35, climate: "Subtropical" },
-    { name: "Midwest", stores: 25, climate: "Continental" },
-    { name: "West", stores: 35, climate: "Varied" },
-    { name: "Southwest", stores: 25, climate: "Arid" },
-  ];
+  const handleFormatCountChange = (index: number, count: number) => {
+    const newFormats = [...storeFormats];
+    newFormats[index].count = count;
+    setStoreFormats(newFormats);
+  };
+
+  const totalFormatCount = storeFormats.reduce((sum, f) => sum + f.count, 0);
 
   return (
     <Card>
@@ -52,7 +65,12 @@ export function StoreNetwork() {
         <div className="grid grid-cols-2 gap-4">
           <div className="grid gap-3">
             <Label htmlFor="store-count">Total Stores</Label>
-            <Input id="store-count" type="number" defaultValue="150" />
+            <Input 
+              id="store-count" 
+              type="number" 
+              value={totalStores}
+              onChange={(e) => setTotalStores(Number(e.target.value))}
+            />
           </div>
         </div>
 
@@ -62,23 +80,32 @@ export function StoreNetwork() {
             <div className="w-24 h-24 bg-background rounded-full flex items-center justify-center text-xs text-muted-foreground">Pie Chart</div>
             <div className="flex-1 grid gap-3">
               <div>
-                <Label className="text-sm font-normal">Urban</Label>
-                <Slider defaultValue={[40]} />
+                <Label className="text-sm font-normal">Urban ({distribution.urban}%)</Label>
+                <Slider 
+                  value={[distribution.urban]} 
+                  onValueChange={([val]) => setDistribution({...distribution, urban: val})}
+                />
               </div>
               <div>
-                <Label className="text-sm font-normal">Suburban</Label>
-                <Slider defaultValue={[40]} />
+                <Label className="text-sm font-normal">Suburban ({distribution.suburban}%)</Label>
+                <Slider 
+                  value={[distribution.suburban]}
+                  onValueChange={([val]) => setDistribution({...distribution, suburban: val})}
+                />
               </div>
               <div>
-                <Label className="text-sm font-normal">Rural</Label>
-                <Slider defaultValue={[20]} />
+                <Label className="text-sm font-normal">Rural ({distribution.rural}%)</Label>
+                <Slider 
+                  value={[distribution.rural]}
+                  onValueChange={([val]) => setDistribution({...distribution, rural: val})}
+                />
               </div>
             </div>
           </div>
         </div>
 
         <div className="grid gap-3">
-          <Label>Store Formats</Label>
+          <Label>Store Formats ({totalFormatCount})</Label>
           <Table>
             <TableHeader>
               <TableRow>
@@ -88,11 +115,16 @@ export function StoreNetwork() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {storeFormats.map((format) => (
+              {storeFormats.map((format, index) => (
                 <TableRow key={format.name}>
                   <TableCell className="font-medium">{format.name}</TableCell>
                   <TableCell>
-                    <Input type="number" defaultValue={format.count} className="h-8 w-20" />
+                    <Input 
+                      type="number" 
+                      value={format.count} 
+                      onChange={(e) => handleFormatCountChange(index, Number(e.target.value))}
+                      className="h-8 w-20" 
+                    />
                   </TableCell>
                   <TableCell>{`${format.sizeMin.toLocaleString("en-US")} - ${format.sizeMax.toLocaleString("en-US")}`}</TableCell>
                 </TableRow>

@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import {
   Card,
   CardContent,
@@ -25,39 +26,60 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 
+const initialSegments = [
+  {
+    name: "Families",
+    percentage: 35,
+    basket: { min: 15, max: 45, avg: 28 },
+    visitFrequency: "weekly",
+    sensitivity: "medium",
+  },
+  {
+    name: "Singles",
+    percentage: 25,
+    basket: { min: 3, max: 15, avg: 8 },
+    visitFrequency: "weekly",
+    sensitivity: "high",
+  },
+  {
+    name: "Seniors",
+    percentage: 20,
+    basket: { min: 8, max: 25, avg: 16 },
+    visitFrequency: "monthly",
+    sensitivity: "high",
+  },
+  {
+    name: "Students",
+    percentage: 10,
+    basket: { min: 2, max: 12, avg: 6 },
+    visitFrequency: "weekly",
+    sensitivity: "very_high",
+  },
+  {
+    name: "Affluent",
+    percentage: 10,
+    basket: { min: 20, max: 80, avg: 45 },
+    visitFrequency: "monthly",
+    sensitivity: "low",
+  },
+];
+
 export function CustomerBehavior() {
-  const segments = [
-    {
-      name: "Families",
-      percentage: 35,
-      basket: { min: 15, max: 45, avg: 28 },
-      sensitivity: "medium",
-    },
-    {
-      name: "Singles",
-      percentage: 25,
-      basket: { min: 3, max: 15, avg: 8 },
-      sensitivity: "high",
-    },
-    {
-      name: "Seniors",
-      percentage: 20,
-      basket: { min: 8, max: 25, avg: 16 },
-      sensitivity: "high",
-    },
-    {
-      name: "Students",
-      percentage: 10,
-      basket: { min: 2, max: 12, avg: 6 },
-      sensitivity: "very_high",
-    },
-    {
-      name: "Affluent",
-      percentage: 10,
-      basket: { min: 20, max: 80, avg: 45 },
-      sensitivity: "low",
-    },
-  ];
+  const [customerBase, setCustomerBase] = useState(50000);
+  const [segments, setSegments] = useState(initialSegments);
+
+  const handleSegmentChange = (index: number, field: string, value: any) => {
+    const newSegments = [...segments];
+    (newSegments[index] as any)[field] = value;
+    setSegments(newSegments);
+  };
+
+  const handleBasketChange = (index: number, newBasket: [number, number]) => {
+    const newSegments = [...segments];
+    newSegments[index].basket.min = newBasket[0];
+    newSegments[index].basket.max = newBasket[1];
+    setSegments(newSegments);
+  }
 
   return (
     <Card>
@@ -74,14 +96,19 @@ export function CustomerBehavior() {
         <div className="grid grid-cols-2 gap-4">
           <div className="grid gap-3">
             <Label htmlFor="customer-base">Customer Base Size</Label>
-            <Input id="customer-base" type="number" defaultValue="50000" />
+            <Input 
+              id="customer-base" 
+              type="number" 
+              value={customerBase}
+              onChange={(e) => setCustomerBase(Number(e.target.value))}
+            />
           </div>
         </div>
 
         <div className="grid gap-3">
           <Label>Customer Segments</Label>
           <Accordion type="multiple" className="w-full">
-            {segments.map((seg) => (
+            {segments.map((seg, index) => (
               <AccordionItem value={seg.name} key={seg.name}>
                 <AccordionTrigger>
                   <div className="flex justify-between items-center w-full pr-4">
@@ -92,16 +119,27 @@ export function CustomerBehavior() {
                 <AccordionContent className="space-y-6 pt-4">
                   <div className="space-y-2">
                     <Label className="text-sm font-normal">Percentage</Label>
-                    <Slider defaultValue={[seg.percentage]} />
+                    <Slider 
+                      value={[seg.percentage]} 
+                      onValueChange={([val]) => handleSegmentChange(index, 'percentage', val)}
+                    />
                   </div>
                   <div className="space-y-2">
-                    <Label className="text-sm font-normal">Basket Size (avg: {seg.basket.avg})</Label>
-                    <Slider defaultValue={[seg.basket.min, seg.basket.max]} max={100} step={1} />
+                    <Label className="text-sm font-normal">Basket Size (avg: {Math.round((seg.basket.min + seg.basket.max)/2)})</Label>
+                    <Slider 
+                      value={[seg.basket.min, seg.basket.max]} 
+                      onValueChange={([min, max]) => handleBasketChange(index, [min, max])}
+                      max={100} 
+                      step={1} 
+                    />
                   </div>
                   <div className="grid grid-cols-2 gap-4">
                     <div className="space-y-2">
                       <Label className="text-sm font-normal">Visit Frequency</Label>
-                      <Select defaultValue="weekly">
+                      <Select 
+                        value={seg.visitFrequency}
+                        onValueChange={(val) => handleSegmentChange(index, 'visitFrequency', val)}
+                      >
                         <SelectTrigger>
                           <SelectValue />
                         </SelectTrigger>
@@ -114,7 +152,10 @@ export function CustomerBehavior() {
                     </div>
                     <div className="space-y-2">
                       <Label className="text-sm font-normal">Price Sensitivity</Label>
-                      <Select defaultValue={seg.sensitivity}>
+                      <Select 
+                        value={seg.sensitivity}
+                        onValueChange={(val) => handleSegmentChange(index, 'sensitivity', val)}
+                      >
                         <SelectTrigger>
                           <SelectValue />
                         </SelectTrigger>
