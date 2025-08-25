@@ -17,7 +17,7 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 import { Slider } from "@/components/ui/slider";
-import { Users } from "lucide-react";
+import { Users, RefreshCw } from "lucide-react";
 import {
   Select,
   SelectContent,
@@ -25,6 +25,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { Button } from "../ui/button";
 
 const initialSegments = [
   {
@@ -68,6 +69,20 @@ export function CustomerBehavior() {
   const [customerBase, setCustomerBase] = useState(50000);
   const [segments, setSegments] = useState(initialSegments);
 
+  const rebalancePercentages = () => {
+    const total = segments.reduce((sum, item) => sum + item.percentage, 0);
+    if (total === 0 || total === 100) return;
+
+    let rebalanced = segments.map(item => ({ ...item, percentage: Math.round((item.percentage / total) * 100) }));
+    
+    const rebalancedTotal = rebalanced.reduce((sum, item) => sum + item.percentage, 0);
+    if (rebalancedTotal !== 100) {
+      const diff = 100 - rebalancedTotal;
+      rebalanced[0].percentage += diff;
+    }
+    setSegments(rebalanced);
+  };
+
   const handleSegmentChange = (index: number, field: string, value: any) => {
     const newSegments = [...segments];
     (newSegments[index] as any)[field] = value;
@@ -80,6 +95,8 @@ export function CustomerBehavior() {
     newSegments[index].basket.max = newBasket[1];
     setSegments(newSegments);
   }
+
+  const totalSegmentPercentage = segments.reduce((sum, s) => sum + s.percentage, 0);
 
   return (
     <Card>
@@ -106,7 +123,15 @@ export function CustomerBehavior() {
         </div>
 
         <div className="grid gap-3">
-          <Label>Customer Segments</Label>
+          <div className="flex justify-between items-center">
+            <Label>Customer Segments ({totalSegmentPercentage}%)</Label>
+            {totalSegmentPercentage !== 100 && (
+              <Button variant="outline" size="sm" onClick={rebalancePercentages}>
+                <RefreshCw className="mr-2 h-4 w-4" />
+                Rebalance
+              </Button>
+            )}
+          </div>
           <Accordion type="multiple" className="w-full">
             {segments.map((seg, index) => (
               <AccordionItem value={seg.name} key={seg.name}>

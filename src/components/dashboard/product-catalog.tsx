@@ -17,8 +17,9 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 import { Slider } from "@/components/ui/slider";
-import { Package } from "lucide-react";
+import { Package, RefreshCw } from "lucide-react";
 import { Switch } from "../ui/switch";
+import { Button } from "../ui/button";
 
 const initialCategories = [
     { 
@@ -49,6 +50,20 @@ export function ProductCatalog() {
   const [categories, setCategories] = useState(initialCategories);
   const [brands, setBrands] = useState(initialBrands);
 
+  const rebalancePercentages = (items: {percentage: number}[], setter: Function) => {
+    const total = items.reduce((sum, item) => sum + item.percentage, 0);
+    if (total === 0 || total === 100) return;
+
+    let rebalanced = items.map(item => ({ ...item, percentage: Math.round((item.percentage / total) * 100) }));
+    
+    const rebalancedTotal = rebalanced.reduce((sum, item) => sum + item.percentage, 0);
+    if (rebalancedTotal !== 100) {
+      const diff = 100 - rebalancedTotal;
+      rebalanced[0].percentage += diff;
+    }
+    setter(rebalanced);
+  };
+
   const handleCategoryPercentageChange = (index: number, value: number) => {
     const newCategories = [...categories];
     newCategories[index].percentage = value;
@@ -72,6 +87,9 @@ export function ProductCatalog() {
     newBrands[index].percentage = value;
     setBrands(newBrands);
   }
+
+  const totalCategoryPercentage = categories.reduce((sum, c) => sum + c.percentage, 0);
+  const totalBrandPercentage = brands.reduce((sum, b) => sum + b.percentage, 0);
 
   return (
     <Card>
@@ -98,7 +116,15 @@ export function ProductCatalog() {
         </div>
 
         <div className="grid gap-3">
-          <Label>Category Distribution</Label>
+          <div className="flex justify-between items-center">
+            <Label>Category Distribution ({totalCategoryPercentage}%)</Label>
+            {totalCategoryPercentage !== 100 && (
+              <Button variant="outline" size="sm" onClick={() => rebalancePercentages(categories, setCategories)}>
+                <RefreshCw className="mr-2 h-4 w-4" />
+                Rebalance
+              </Button>
+            )}
+          </div>
           <Accordion type="single" collapsible className="w-full">
             {categories.map((cat, catIndex) => (
               <AccordionItem value={cat.name} key={cat.name}>
@@ -150,7 +176,15 @@ export function ProductCatalog() {
         </div>
 
         <div className="grid gap-3">
-          <Label>Brand Distribution</Label>
+          <div className="flex justify-between items-center">
+            <Label>Brand Distribution ({totalBrandPercentage}%)</Label>
+            {totalBrandPercentage !== 100 && (
+              <Button variant="outline" size="sm" onClick={() => rebalancePercentages(brands, setBrands)}>
+                <RefreshCw className="mr-2 h-4 w-4" />
+                Rebalance
+              </Button>
+            )}
+          </div>
           <div className="p-4 bg-muted/50 rounded-lg flex items-center gap-6">
             <div className="w-24 h-24 bg-background rounded-full flex items-center justify-center text-xs text-muted-foreground">Pie Chart</div>
             <div className="flex-1 grid gap-3">

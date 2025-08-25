@@ -19,8 +19,9 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { Store } from "lucide-react";
+import { Store, RefreshCw } from "lucide-react";
 import Image from "next/image";
+import { Button } from "../ui/button";
 
 const initialStoreFormats = [
   { name: "Supermarket", count: 80, sizeMin: 20000, sizeMax: 60000 },
@@ -48,7 +49,28 @@ export function StoreNetwork() {
     setStoreFormats(newFormats);
   };
 
+  const rebalanceDistribution = () => {
+    const total = Object.values(distribution).reduce((sum, value) => sum + value, 0);
+    if (total === 0 || total === 100) return;
+    
+    const rebalanced = Object.entries(distribution).reduce((acc, [key, value]) => {
+      acc[key as keyof typeof distribution] = Math.round((value / total) * 100);
+      return acc;
+    }, {} as typeof distribution);
+
+    // Adjust for rounding errors to ensure total is exactly 100
+    const finalTotal = Object.values(rebalanced).reduce((sum, value) => sum + value, 0);
+    if (finalTotal !== 100) {
+      const keys = Object.keys(rebalanced) as (keyof typeof distribution)[];
+      const diff = 100 - finalTotal;
+      rebalanced[keys[0]] += diff;
+    }
+
+    setDistribution(rebalanced);
+  };
+
   const totalFormatCount = storeFormats.reduce((sum, f) => sum + f.count, 0);
+  const totalDistribution = Object.values(distribution).reduce((sum, v) => sum + v, 0);
 
   return (
     <Card>
@@ -75,7 +97,15 @@ export function StoreNetwork() {
         </div>
 
         <div className="grid gap-3">
-          <Label>Store Distribution</Label>
+            <div className="flex justify-between items-center">
+              <Label>Store Distribution ({totalDistribution}%)</Label>
+              {totalDistribution !== 100 && (
+                <Button variant="outline" size="sm" onClick={rebalanceDistribution}>
+                  <RefreshCw className="mr-2 h-4 w-4" />
+                  Rebalance
+                </Button>
+              )}
+            </div>
           <div className="p-4 bg-muted/50 rounded-lg flex items-center gap-6">
             <div className="w-24 h-24 bg-background rounded-full flex items-center justify-center text-xs text-muted-foreground">Pie Chart</div>
             <div className="flex-1 grid gap-3">
