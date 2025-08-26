@@ -2,8 +2,7 @@
 "use client";
 
 import * as React from "react";
-import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { useRouter, usePathname } from 'next/navigation';
 import {
   SidebarProvider,
   Sidebar,
@@ -27,6 +26,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
 export function MainLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  const router = useRouter();
 
   return (
     <SidebarProvider>
@@ -43,28 +43,22 @@ export function MainLayout({ children }: { children: React.ReactNode }) {
           <SidebarContent className="flex-1 p-2">
             <SidebarMenu>
               <SidebarMenuItem>
-                <Link href="/">
-                  <SidebarMenuButton isActive={pathname === '/'} tooltip="Dashboard">
-                    <LayoutDashboard />
-                    Dashboard
-                  </SidebarMenuButton>
-                </Link>
+                <SidebarMenuButton onClick={() => router.push('/')} isActive={pathname === '/'} tooltip="Dashboard">
+                  <LayoutDashboard />
+                  Dashboard
+                </SidebarMenuButton>
               </SidebarMenuItem>
               <SidebarMenuItem>
-                 <Link href="/pattern-editor">
-                    <SidebarMenuButton isActive={pathname === '/pattern-editor'} tooltip="Pattern Editor">
-                      <Shapes />
-                      Pattern Editor
-                    </SidebarMenuButton>
-                 </Link>
+                <SidebarMenuButton onClick={() => router.push('/pattern-editor')} isActive={pathname === '/pattern-editor'} tooltip="Pattern Editor">
+                  <Shapes />
+                  Pattern Editor
+                </SidebarMenuButton>
               </SidebarMenuItem>
               <SidebarMenuItem>
-                 <Link href="/data-exporter">
-                    <SidebarMenuButton isActive={pathname === '/data-exporter'} tooltip="Data Exporter">
-                      <Download />
-                      Data Exporter
-                    </SidebarMenuButton>
-                 </Link>
+                <SidebarMenuButton onClick={() => router.push('/data-exporter')} isActive={pathname === '/data-exporter'} tooltip="Data Exporter">
+                  <Download />
+                  Data Exporter
+                </SidebarMenuButton>
               </SidebarMenuItem>
             </SidebarMenu>
           </SidebarContent>
