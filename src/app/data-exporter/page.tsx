@@ -9,7 +9,7 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Download, FileJson, FileText, Loader } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 import { useConfig } from "@/context/config-context";
-import { generateTransactions } from "@/ai/flows/generate-transactions-flow";
+import { generateTransactions } from "@/services/generation-service";
 
 export default function DataExporterPage() {
   const [format, setFormat] = useState("json");
@@ -20,7 +20,7 @@ export default function DataExporterPage() {
     setLoading(true);
     toast({
       title: "Generating Data...",
-      description: "Your dataset is being generated. This may take a few moments.",
+      description: "Your dataset is being generated programmatically. This may take a few moments.",
     });
 
     try {
@@ -33,7 +33,7 @@ export default function DataExporterPage() {
 
         const dataToExport = {
           simulationConfiguration: config,
-          generatedTransactions: transactionData.generatedTransactions,
+          generatedTransactions: transactionData,
         };
 
 
@@ -63,7 +63,7 @@ export default function DataExporterPage() {
         a.href = url;
         a.download = `retailsim-data.${fileExtension}`;
         document.body.appendChild(a);
-        a.click();
+a.click();
         document.body.removeChild(a);
         URL.revokeObjectURL(url);
 
