@@ -1,6 +1,8 @@
+
 "use client";
 
 import * as React from "react";
+import { usePathname } from 'next/navigation';
 import {
   SidebarProvider,
   Sidebar,
@@ -23,6 +25,8 @@ import {
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
 export function MainLayout({ children }: { children: React.ReactNode }) {
+  const pathname = usePathname();
+
   return (
     <SidebarProvider>
       <div className="flex min-h-screen">
@@ -38,19 +42,19 @@ export function MainLayout({ children }: { children: React.ReactNode }) {
           <SidebarContent className="flex-1 p-2">
             <SidebarMenu>
               <SidebarMenuItem>
-                <SidebarMenuButton href="#" isActive tooltip="Dashboard">
+                <SidebarMenuButton href="/" isActive={pathname === '/'} tooltip="Dashboard">
                   <LayoutDashboard />
                   Dashboard
                 </SidebarMenuButton>
               </SidebarMenuItem>
               <SidebarMenuItem>
-                <SidebarMenuButton href="#" tooltip="Pattern Editor">
+                <SidebarMenuButton href="/pattern-editor" isActive={pathname === '/pattern-editor'} tooltip="Pattern Editor">
                   <Shapes />
                   Pattern Editor
                 </SidebarMenuButton>
               </SidebarMenuItem>
               <SidebarMenuItem>
-                <SidebarMenuButton href="#" tooltip="Data Exporter">
+                <SidebarMenuButton href="/data-exporter" isActive={pathname === '/data-exporter'} tooltip="Data Exporter">
                   <Download />
                   Data Exporter
                 </SidebarMenuButton>
