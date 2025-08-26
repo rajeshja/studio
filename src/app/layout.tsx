@@ -1,8 +1,10 @@
+
 import type { Metadata } from 'next';
 import './globals.css';
 import { Inter } from 'next/font/google';
 import { MainLayout } from '@/components/main-layout';
 import { Toaster } from '@/components/ui/toaster';
+import { ConfigProvider } from '@/context/config-context';
 
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter' });
 
@@ -27,9 +29,11 @@ export default function RootLayout({
         />
       </head>
       <body className={`${inter.variable} font-body antialiased`}>
-        <MainLayout>
-          {children}
-        </MainLayout>
+        <ConfigProvider>
+          <MainLayout>
+            {children}
+          </MainLayout>
+        </ConfigProvider>
         <Toaster />
       </body>
     </html>

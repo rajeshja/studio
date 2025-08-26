@@ -1,6 +1,6 @@
+
 "use client";
 
-import { useState } from "react";
 import {
   Card,
   CardContent,
@@ -26,48 +26,11 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Button } from "../ui/button";
-
-const initialSegments = [
-  {
-    name: "Families",
-    percentage: 35,
-    basket: { min: 15, max: 45, avg: 28 },
-    visitFrequency: "weekly",
-    sensitivity: "medium",
-  },
-  {
-    name: "Singles",
-    percentage: 25,
-    basket: { min: 3, max: 15, avg: 8 },
-    visitFrequency: "weekly",
-    sensitivity: "high",
-  },
-  {
-    name: "Seniors",
-    percentage: 20,
-    basket: { min: 8, max: 25, avg: 16 },
-    visitFrequency: "monthly",
-    sensitivity: "high",
-  },
-  {
-    name: "Students",
-    percentage: 10,
-    basket: { min: 2, max: 12, avg: 6 },
-    visitFrequency: "weekly",
-    sensitivity: "very_high",
-  },
-  {
-    name: "Affluent",
-    percentage: 10,
-    basket: { min: 20, max: 80, avg: 45 },
-    visitFrequency: "monthly",
-    sensitivity: "low",
-  },
-];
+import { useConfig } from "@/context/config-context";
 
 export function CustomerBehavior() {
-  const [customerBase, setCustomerBase] = useState(50000);
-  const [segments, setSegments] = useState(initialSegments);
+  const { config, setConfig } = useConfig();
+  const { customerBase, segments } = config.customerBehavior;
 
   const rebalancePercentages = () => {
     const total = segments.reduce((sum, item) => sum + item.percentage, 0);
@@ -80,21 +43,25 @@ export function CustomerBehavior() {
       const diff = 100 - rebalancedTotal;
       rebalanced[0].percentage += diff;
     }
-    setSegments(rebalanced);
+    setConfig(prev => ({ ...prev, customerBehavior: { ...prev.customerBehavior, segments: rebalanced } }));
   };
 
   const handleSegmentChange = (index: number, field: string, value: any) => {
     const newSegments = [...segments];
     (newSegments[index] as any)[field] = value;
-    setSegments(newSegments);
+    setConfig(prev => ({ ...prev, customerBehavior: { ...prev.customerBehavior, segments: newSegments } }));
   };
-
+  
   const handleBasketChange = (index: number, newBasket: [number, number]) => {
     const newSegments = [...segments];
     newSegments[index].basket.min = newBasket[0];
     newSegments[index].basket.max = newBasket[1];
-    setSegments(newSegments);
+    setConfig(prev => ({ ...prev, customerBehavior: { ...prev.customerBehavior, segments: newSegments } }));
   }
+  
+  const handleCustomerBaseChange = (value: number) => {
+    setConfig(prev => ({ ...prev, customerBehavior: { ...prev.customerBehavior, customerBase: value } }));
+  };
 
   const totalSegmentPercentage = segments.reduce((sum, s) => sum + s.percentage, 0);
 
@@ -117,7 +84,7 @@ export function CustomerBehavior() {
               id="customer-base" 
               type="number" 
               value={customerBase}
-              onChange={(e) => setCustomerBase(Number(e.target.value))}
+              onChange={(e) => handleCustomerBaseChange(Number(e.target.value))}
             />
           </div>
         </div>

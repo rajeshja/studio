@@ -1,6 +1,6 @@
+
 "use client";
 
-import { useState } from "react";
 import {
   Card,
   CardContent,
@@ -23,34 +23,20 @@ import { Store, RefreshCw } from "lucide-react";
 import Image from "next/image";
 import { Button } from "../ui/button";
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from 'recharts';
-
-const initialStoreFormats = [
-  { name: "Supermarket", count: 80, sizeMin: 20000, sizeMax: 60000 },
-  { name: "Convenience", count: 40, sizeMin: 1000, sizeMax: 3000 },
-  { name: "Warehouse", count: 20, sizeMin: 80000, sizeMax: 150000 },
-  { name: "Express", count: 10, sizeMin: 5000, sizeMax: 15000 },
-];
-
-const initialGeoClusters = [
-  { name: "Northeast", stores: 30, climate: "Temperate" },
-  { name: "Southeast", stores: 35, climate: "Subtropical" },
-  { name: "Midwest", stores: 25, climate: "Continental" },
-  { name: "West", stores: 35, climate: "Varied" },
-  { name: "Southwest", stores: 25, climate: "Arid" },
-];
+import { useConfig } from "@/context/config-context";
 
 const DISTRIBUTION_COLORS = ['#29ABE2', '#3F51B5', '#E0F7FA'];
 
 export function StoreNetwork() {
-  const [distribution, setDistribution] = useState({ urban: 40, suburban: 40, rural: 20 });
-  const [storeFormats, setStoreFormats] = useState(initialStoreFormats);
+  const { config, setConfig } = useConfig();
+  const { distribution, storeFormats } = config.storeNetwork;
   
   const totalStores = storeFormats.reduce((sum, f) => sum + f.count, 0);
 
   const handleFormatCountChange = (index: number, count: number) => {
     const newFormats = [...storeFormats];
     newFormats[index].count = count;
-    setStoreFormats(newFormats);
+    setConfig(prev => ({...prev, storeNetwork: {...prev.storeNetwork, storeFormats: newFormats}}));
   };
 
   const rebalanceDistribution = () => {
@@ -70,7 +56,11 @@ export function StoreNetwork() {
       rebalanced[keys[0]] += diff;
     }
 
-    setDistribution(rebalanced);
+    setConfig(prev => ({...prev, storeNetwork: {...prev.storeNetwork, distribution: rebalanced}}));
+  };
+  
+  const handleDistributionChange = (key: keyof typeof distribution, value: number) => {
+    setConfig(prev => ({...prev, storeNetwork: {...prev.storeNetwork, distribution: {...distribution, [key]: value}}}));
   };
 
   const totalDistribution = Object.values(distribution).reduce((sum, v) => sum + v, 0);
@@ -127,21 +117,21 @@ export function StoreNetwork() {
                 <Label className="text-sm font-normal">Urban ({distribution.urban}%)</Label>
                 <Slider 
                   value={[distribution.urban]} 
-                  onValueChange={([val]) => setDistribution({...distribution, urban: val})}
+                  onValueChange={([val]) => handleDistributionChange('urban', val)}
                 />
               </div>
               <div>
                 <Label className="text-sm font-normal">Suburban ({distribution.suburban}%)</Label>
                 <Slider 
                   value={[distribution.suburban]}
-                  onValueChange={([val]) => setDistribution({...distribution, suburban: val})}
+                  onValueChange={([val]) => handleDistributionChange('suburban', val)}
                 />
               </div>
               <div>
                 <Label className="text-sm font-normal">Rural ({distribution.rural}%)</Label>
                 <Slider 
                   value={[distribution.rural]}
-                  onValueChange={([val]) => setDistribution({...distribution, rural: val})}
+                  onValueChange={([val]) => handleDistributionChange('rural', val)}
                 />
               </div>
             </div>

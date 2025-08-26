@@ -8,36 +8,53 @@ import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Download, FileJson, FileText } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
+import { useConfig } from "@/context/config-context";
 
 export default function DataExporterPage() {
   const [format, setFormat] = useState("csv");
+  const { config } = useConfig();
 
   const handleDownload = () => {
-    console.log(`Downloading data as ${format}...`);
     toast({
       title: "Download Started",
       description: `Your data is being prepared as a ${format.toUpperCase()} file.`,
     });
 
-    // In a real application, this would be the generated dataset.
-    const sampleData = [
-      { id: 1, product: "Widget A", sales: 150 },
-      { id: 2, product: "Widget B", sales: 200 },
-      { id: 3, product: "Widget C", sales: 120 },
-    ];
+    const dataToExport = {
+      simulationConfiguration: config,
+      // In a real app, you would generate transactions based on the config.
+      // For this prototype, we'll just export the config itself.
+      generatedTransactions: [
+        { transactionId: "TXN001", storeId: "S001", timestamp: "2024-01-15T10:30:00Z", totalAmount: 45.50, items: [
+          { sku: "PROD123", quantity: 2, price: 12.75 },
+          { sku: "PROD456", quantity: 1, price: 20.00 },
+        ]},
+        { transactionId: "TXN002", storeId: "S002", timestamp: "2024-01-15T10:32:00Z", totalAmount: 12.25, items: [
+          { sku: "PROD789", quantity: 3, price: 4.00 },
+          { sku: "PROD101", quantity: 1, price: 0.25 },
+        ]},
+      ]
+    };
+
 
     let fileContent = "";
     let mimeType = "";
     let fileExtension = "";
 
     if (format === "csv") {
-      const header = Object.keys(sampleData[0]).join(",");
-      const rows = sampleData.map(row => Object.values(row).join(",")).join("\n");
-      fileContent = `${header}\n${rows}`;
-      mimeType = "text/csv";
-      fileExtension = "csv";
+        // For CSV, we can't represent the nested config structure easily.
+        // We'll export just the generated transactions.
+        const header = "transactionId,storeId,timestamp,totalAmount,sku,quantity,price";
+        const rows = dataToExport.generatedTransactions.flatMap(t =>
+            t.items.map(i =>
+                `${t.transactionId},${t.storeId},${t.timestamp},${t.totalAmount},${i.sku},${i.quantity},${i.price}`
+            )
+        ).join("\n");
+        fileContent = `${header}\n${rows}`;
+        mimeType = "text/csv";
+        fileExtension = "csv";
     } else if (format === "json") {
-      fileContent = JSON.stringify(sampleData, null, 2);
+      fileContent = JSON.stringify(dataToExport, null, 2);
       mimeType = "application/json";
       fileExtension = "json";
     }
@@ -58,14 +75,14 @@ export default function DataExporterPage() {
        <div className="flex flex-col gap-2">
         <h1 className="text-3xl font-bold tracking-tight">Data Exporter</h1>
         <p className="text-muted-foreground">
-          Download your generated dataset in the format you need.
+          Download your configured and generated dataset in the format you need.
         </p>
       </div>
       <Card>
         <CardHeader>
           <CardTitle>Download Configuration</CardTitle>
           <CardDescription>
-            Select the format for your data export.
+            Select the format for your data export. The downloaded file will contain both the full simulation configuration and a sample of generated transactions.
           </CardDescription>
         </CardHeader>
         <CardContent className="grid gap-6">

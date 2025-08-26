@@ -1,3 +1,4 @@
+
 "use client";
 
 import {
@@ -18,8 +19,29 @@ import {
 import { Switch } from "@/components/ui/switch";
 import { DateRangePicker } from "@/components/ui/date-range-picker";
 import { Clock } from "lucide-react";
+import { useConfig } from "@/context/config-context";
+import { DateRange } from "react-day-picker";
 
 export function TimeSettings() {
+  const { config, setConfig } = useConfig();
+  const { timeRange, dataFrequency, timezone, backfill } = config.timeSettings;
+
+  const handleDateChange = (date: DateRange | undefined) => {
+    setConfig(prev => ({...prev, timeSettings: {...prev.timeSettings, timeRange: date}}));
+  };
+  
+  const handleFrequencyChange = (frequency: string) => {
+     setConfig(prev => ({...prev, timeSettings: {...prev.timeSettings, dataFrequency: frequency}}));
+  };
+
+  const handleTimezoneChange = (tz: string) => {
+     setConfig(prev => ({...prev, timeSettings: {...prev.timeSettings, timezone: tz}}));
+  };
+
+  const handleBackfillChange = (value: boolean) => {
+     setConfig(prev => ({...prev, timeSettings: {...prev.timeSettings, backfill: value}}));
+  };
+
   return (
     <Card>
       <CardHeader>
@@ -34,12 +56,12 @@ export function TimeSettings() {
       <CardContent className="grid gap-6">
         <div className="grid gap-3">
           <Label htmlFor="date-range">Time Range</Label>
-          <DateRangePicker />
+          <DateRangePicker date={timeRange} onDateChange={handleDateChange} />
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div className="grid gap-3">
             <Label htmlFor="data-frequency">Data Frequency</Label>
-            <Select defaultValue="daily">
+            <Select value={dataFrequency} onValueChange={handleFrequencyChange}>
               <SelectTrigger id="data-frequency">
                 <SelectValue placeholder="Select frequency" />
               </SelectTrigger>
@@ -52,7 +74,7 @@ export function TimeSettings() {
           </div>
           <div className="grid gap-3">
             <Label htmlFor="timezone">Timezone</Label>
-            <Select defaultValue="america/new_york">
+            <Select value={timezone} onValueChange={handleTimezoneChange}>
               <SelectTrigger id="timezone">
                 <SelectValue placeholder="Select timezone" />
               </SelectTrigger>
@@ -72,7 +94,7 @@ export function TimeSettings() {
               Ensure data continuity by generating entries for all days.
             </span>
           </Label>
-          <Switch id="backfill" defaultChecked />
+          <Switch id="backfill" checked={backfill} onCheckedChange={handleBackfillChange}/>
         </div>
       </CardContent>
     </Card>

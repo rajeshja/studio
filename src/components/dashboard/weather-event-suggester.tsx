@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState } from "react";
@@ -8,15 +9,17 @@ import { suggestWeatherEvents, SuggestWeatherEventsInput } from "@/ai/flows/sugg
 import { Loader, Wand2, Wind, PlusCircle, X } from "lucide-react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../ui/select";
 import { Badge } from "../ui/badge";
+import { useConfig } from "@/context/config-context";
 
 export function WeatherEventSuggester() {
+  const { config, setConfig } = useConfig();
+  const { weatherEvents } = config.externalFactors;
   const [input, setInput] = useState<SuggestWeatherEventsInput>({
     location: "New York, NY",
     month: "July",
     year: "2024",
   });
   const [suggestions, setSuggestions] = useState<string[]>([]);
-  const [activeEvents, setActiveEvents] = useState<string[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -41,14 +44,14 @@ export function WeatherEventSuggester() {
   };
 
   const addEvent = (event: string) => {
-    if (!activeEvents.includes(event)) {
-      setActiveEvents([...activeEvents, event]);
+    if (!weatherEvents.includes(event)) {
+      setConfig(prev => ({ ...prev, externalFactors: { ...prev.externalFactors, weatherEvents: [...weatherEvents, event] } }));
     }
     setSuggestions(suggestions.filter(s => s !== event));
   };
   
   const removeEvent = (event: string) => {
-    setActiveEvents(activeEvents.filter(e => e !== event));
+     setConfig(prev => ({ ...prev, externalFactors: { ...prev.externalFactors, weatherEvents: weatherEvents.filter(e => e !== event) } }));
   };
 
 
@@ -66,11 +69,11 @@ export function WeatherEventSuggester() {
         </div>
       </div>
 
-       {activeEvents.length > 0 && (
+       {weatherEvents.length > 0 && (
         <div className="space-y-2">
           <Label>Active Weather Events</Label>
           <div className="flex flex-wrap gap-2">
-            {activeEvents.map((event, index) => (
+            {weatherEvents.map((event, index) => (
               <Badge key={index} variant="secondary" className="flex items-center gap-1.5">
                 {event}
                 <button onClick={() => removeEvent(event)} className="hover:text-destructive">

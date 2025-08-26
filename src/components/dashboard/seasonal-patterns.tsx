@@ -1,6 +1,6 @@
+
 "use client";
 
-import { useState } from "react";
 import {
   Card,
   CardContent,
@@ -17,30 +17,8 @@ import { Switch } from "../ui/switch";
 import { Button } from "../ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover";
 import { Checkbox } from "../ui/checkbox";
+import { useConfig } from "@/context/config-context";
 
-const initialPatterns = [
-  {
-    name: "Back to School",
-    period: "08-15 to 09-15",
-    categories: ["Household", "Health & Beauty"],
-    impact: 1.8,
-    active: true,
-  },
-  {
-    name: "Winter Holidays",
-    period: "11-20 to 12-31",
-    categories: ["Grocery", "General Merchandise"],
-    impact: 2.5,
-    active: true,
-  },
-  {
-    name: "Summer Peak",
-    period: "06-01 to 08-31",
-    categories: ["Grocery", "General Merchandise"],
-    impact: 1.4,
-    active: true,
-  },
-];
 
 const allCategories = [
     "Grocery",
@@ -56,14 +34,14 @@ const allCategories = [
 
 
 export function SeasonalPatterns() {
-  const [patterns, setPatterns] = useState(initialPatterns);
-  const [weeklySpecials, setWeeklySpecials] = useState({ duration: 7, categoriesPerWeek: 3, discountRange: [15, 30] });
-  const [flashSales, setFlashSales] = useState({ enabled: false, avgPerMonth: 4, socialMediaBoost: 2.5 });
+  const { config, setConfig } = useConfig();
+  const { patterns, weeklySpecials, flashSales } = config.seasonalPatterns;
+
 
   const handlePatternImpactChange = (index: number, value: number) => {
     const newPatterns = [...patterns];
     newPatterns[index].impact = value;
-    setPatterns(newPatterns);
+    setConfig(prev => ({ ...prev, seasonalPatterns: { ...prev.seasonalPatterns, patterns: newPatterns } }));
   };
   
   const handleCategoryChange = (index: number, category: string, isChecked: boolean) => {
@@ -76,13 +54,21 @@ export function SeasonalPatterns() {
     } else {
       newPatterns[index].categories = currentCategories.filter(c => c !== category);
     }
-    setPatterns(newPatterns);
+    setConfig(prev => ({ ...prev, seasonalPatterns: { ...prev.seasonalPatterns, patterns: newPatterns } }));
   };
   
   const removeCategory = (patternIndex: number, category: string) => {
     const newPatterns = [...patterns];
     newPatterns[patternIndex].categories = newPatterns[patternIndex].categories.filter(c => c !== category);
-    setPatterns(newPatterns);
+    setConfig(prev => ({ ...prev, seasonalPatterns: { ...prev.seasonalPatterns, patterns: newPatterns } }));
+  };
+
+  const handleWeeklySpecialsChange = (field: string, value: any) => {
+    setConfig(prev => ({ ...prev, seasonalPatterns: { ...prev.seasonalPatterns, weeklySpecials: { ...weeklySpecials, [field]: value } } }));
+  };
+  
+  const handleFlashSalesChange = (field: string, value: any) => {
+    setConfig(prev => ({ ...prev, seasonalPatterns: { ...prev.seasonalPatterns, flashSales: { ...flashSales, [field]: value } } }));
   };
 
   return (
@@ -166,7 +152,7 @@ export function SeasonalPatterns() {
                           id="weekly-duration" 
                           type="number" 
                           value={weeklySpecials.duration}
-                          onChange={(e) => setWeeklySpecials({...weeklySpecials, duration: Number(e.target.value)})}
+                          onChange={(e) => handleWeeklySpecialsChange('duration', Number(e.target.value))}
                         />
                     </div>
                      <div className="space-y-2">
@@ -175,7 +161,7 @@ export function SeasonalPatterns() {
                           id="weekly-cats" 
                           type="number" 
                           value={weeklySpecials.categoriesPerWeek}
-                          onChange={(e) => setWeeklySpecials({...weeklySpecials, categoriesPerWeek: Number(e.target.value)})}
+                           onChange={(e) => handleWeeklySpecialsChange('categoriesPerWeek', Number(e.target.value))}
                         />
                     </div>
                 </div>
@@ -183,7 +169,7 @@ export function SeasonalPatterns() {
                     <Label className="text-sm font-normal">Discount Range ({weeklySpecials.discountRange[0]}% - {weeklySpecials.discountRange[1]}%)</Label>
                     <Slider 
                       value={weeklySpecials.discountRange} 
-                      onValueChange={(val) => setWeeklySpecials({...weeklySpecials, discountRange: val})}
+                      onValueChange={(val) => handleWeeklySpecialsChange('discountRange', val)}
                       max={100} 
                       step={1} 
                     />
@@ -196,7 +182,7 @@ export function SeasonalPatterns() {
                     <Switch 
                       id="flash-sale-toggle" 
                       checked={flashSales.enabled}
-                      onCheckedChange={(checked) => setFlashSales({...flashSales, enabled: checked})}
+                      onCheckedChange={(checked) => handleFlashSalesChange('enabled', checked)}
                     />
                 </div>
                 {flashSales.enabled && (
@@ -207,14 +193,14 @@ export function SeasonalPatterns() {
                                 id="flash-avg"
                                 type="number"
                                 value={flashSales.avgPerMonth}
-                                onChange={(e) => setFlashSales({ ...flashSales, avgPerMonth: Number(e.target.value) })}
+                                onChange={(e) => handleFlashSalesChange('avgPerMonth', Number(e.target.value))}
                             />
                         </div>
                         <div className="space-y-2">
                             <Label className="text-sm font-normal">Social Media Boost: {flashSales.socialMediaBoost}x</Label>
                             <Slider
                                 value={[flashSales.socialMediaBoost]}
-                                onValueChange={([val]) => setFlashSales({ ...flashSales, socialMediaBoost: val })}
+                                onValueChange={([val]) => handleFlashSalesChange('socialMediaBoost', val)}
                                 max={5}
                                 step={0.1}
                             />

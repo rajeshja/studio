@@ -1,6 +1,6 @@
+
 "use client";
 
-import { useState } from "react";
 import {
   Card,
   CardContent,
@@ -21,38 +21,14 @@ import { Package, RefreshCw } from "lucide-react";
 import { Switch } from "../ui/switch";
 import { Button } from "../ui/button";
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip, Legend } from 'recharts';
+import { useConfig } from "@/context/config-context";
 
-
-const initialCategories = [
-    { 
-      name: "Grocery", 
-      percentage: 60,
-      subcategories: [
-        { name: "Produce", percentage: 15, attributes: [{ label: "Seasonal", checked: true }] },
-        { name: "Dairy", percentage: 12, attributes: [{ label: "Perishable", checked: true }] },
-        { name: "Meat & Seafood", percentage: 10, attributes: [{ label: "Perishable", checked: true }] },
-        { name: "Pantry", percentage: 35, attributes: [{ label: "Shelf Stable", checked: true }] },
-      ]
-    },
-    { name: "Health & Beauty", percentage: 15, subcategories: [] },
-    { name: "Household", percentage: 12, subcategories: [] },
-    { name: "Pharmacy", percentage: 8, subcategories: [] },
-    { name: "General Merchandise", percentage: 5, subcategories: [] },
-];
-
-const initialBrands = [
-  { name: "National Brands", percentage: 60, color: "#29ABE2" },
-  { name: "Private Label", percentage: 25, color: "#3F51B5" },
-  { name: "Regional", percentage: 10, color: "#E0F7FA" },
-  { name: "Premium", percentage: 5, color: "#8dd1e1" },
-]
 
 export function ProductCatalog() {
-  const [totalProducts, setTotalProducts] = useState(25000);
-  const [categories, setCategories] = useState(initialCategories);
-  const [brands, setBrands] = useState(initialBrands);
-
-  const rebalancePercentages = (items: any[], setter: Function, parentIndex?: number) => {
+  const { config, setConfig } = useConfig();
+  const { totalProducts, categories, brands } = config.productCatalog;
+  
+  const rebalancePercentages = (items: any[], setter: (items: any[]) => void) => {
     const total = items.reduce((sum, item) => sum + item.percentage, 0);
     if (total === 0 || total === 100) return;
 
@@ -64,37 +40,49 @@ export function ProductCatalog() {
       rebalanced[0].percentage += diff;
     }
 
-    if (parentIndex !== undefined) {
-      const newCategories = [...categories];
-      newCategories[parentIndex].subcategories = rebalanced;
-      setCategories(newCategories);
-    } else {
-      setter(rebalanced);
-    }
+    setter(rebalanced);
   };
+  
+  const handleTotalProductsChange = (value: number) => {
+    setConfig(prev => ({ ...prev, productCatalog: { ...prev.productCatalog, totalProducts: value } }));
+  }
 
   const handleCategoryPercentageChange = (index: number, value: number) => {
     const newCategories = [...categories];
     newCategories[index].percentage = value;
-    setCategories(newCategories);
+    setConfig(prev => ({ ...prev, productCatalog: { ...prev.productCatalog, categories: newCategories } }));
   };
   
   const handleSubcategoryPercentageChange = (catIndex: number, subIndex: number, value: number) => {
     const newCategories = [...categories];
     newCategories[catIndex].subcategories[subIndex].percentage = value;
-    setCategories(newCategories);
+    setConfig(prev => ({ ...prev, productCatalog: { ...prev.productCatalog, categories: newCategories } }));
   };
 
   const handleAttributeChange = (catIndex: number, subIndex: number, attrIndex: number, checked: boolean) => {
     const newCategories = [...categories];
     newCategories[catIndex].subcategories[subIndex].attributes[attrIndex].checked = checked;
-    setCategories(newCategories);
+    setConfig(prev => ({ ...prev, productCatalog: { ...prev.productCatalog, categories: newCategories } }));
   };
 
   const handleBrandPercentageChange = (index: number, value: number) => {
     const newBrands = [...brands];
     newBrands[index].percentage = value;
-    setBrands(newBrands);
+    setConfig(prev => ({ ...prev, productCatalog: { ...prev.productCatalog, brands: newBrands } }));
+  }
+  
+  const setCatalogCategories = (newCategories: any[]) => {
+    setConfig(prev => ({ ...prev, productCatalog: { ...prev.productCatalog, categories: newCategories } }));
+  }
+
+  const setCatalogBrands = (newBrands: any[]) => {
+    setConfig(prev => ({ ...prev, productCatalog: { ...prev.productCatalog, brands: newBrands } }));
+  }
+  
+  const setSubcategories = (catIndex: number) => (newSubcategories: any[]) => {
+     const newCategories = [...categories];
+     newCategories[catIndex].subcategories = newSubcategories;
+     setConfig(prev => ({ ...prev, productCatalog: { ...prev.productCatalog, categories: newCategories } }));
   }
 
   const totalCategoryPercentage = categories.reduce((sum, c) => sum + c.percentage, 0);
@@ -119,7 +107,7 @@ export function ProductCatalog() {
               id="total-products" 
               type="number" 
               value={totalProducts} 
-              onChange={(e) => setTotalProducts(Number(e.target.value))} 
+              onChange={(e) => handleTotalProductsChange(Number(e.target.value))} 
             />
           </div>
         </div>
@@ -128,7 +116,7 @@ export function ProductCatalog() {
           <div className="flex justify-between items-center">
             <Label>Category Distribution ({totalCategoryPercentage}%)</Label>
             {totalCategoryPercentage !== 100 && (
-              <Button variant="outline" size="sm" onClick={() => rebalancePercentages(categories, setCategories)}>
+              <Button variant="outline" size="sm" onClick={() => rebalancePercentages(categories, setCatalogCategories)}>
                 <RefreshCw className="mr-2 h-4 w-4" />
                 Rebalance
               </Button>
@@ -158,7 +146,7 @@ export function ProductCatalog() {
                       <div className="flex justify-between items-center">
                         <h4 className="font-semibold text-sm">Subcategories ({totalSubCategoryPercentage}%)</h4>
                         {totalSubCategoryPercentage !== 100 && (
-                          <Button variant="outline" size="sm" onClick={() => rebalancePercentages(cat.subcategories, setCategories, catIndex)}>
+                          <Button variant="outline" size="sm" onClick={() => rebalancePercentages(cat.subcategories, setSubcategories(catIndex))}>
                             <RefreshCw className="mr-2 h-4 w-4" />
                             Rebalance
                           </Button>
@@ -198,7 +186,7 @@ export function ProductCatalog() {
           <div className="flex justify-between items-center">
             <Label>Brand Distribution ({totalBrandPercentage}%)</Label>
             {totalBrandPercentage !== 100 && (
-              <Button variant="outline" size="sm" onClick={() => rebalancePercentages(brands, setBrands)}>
+              <Button variant="outline" size="sm" onClick={() => rebalancePercentages(brands, setCatalogBrands)}>
                 <RefreshCw className="mr-2 h-4 w-4" />
                 Rebalance
               </Button>
