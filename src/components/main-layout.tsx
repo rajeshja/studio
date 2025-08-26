@@ -43,32 +43,26 @@ export function MainLayout({ children }: { children: React.ReactNode }) {
           <SidebarContent className="flex-1 p-2">
             <SidebarMenu>
               <SidebarMenuItem>
-                <Link href="/" legacyBehavior passHref>
-                  <SidebarMenuButton asChild isActive={pathname === '/'} tooltip="Dashboard">
-                    <a>
-                      <LayoutDashboard />
-                      Dashboard
-                    </a>
+                <Link href="/">
+                  <SidebarMenuButton isActive={pathname === '/'} tooltip="Dashboard">
+                    <LayoutDashboard />
+                    Dashboard
                   </SidebarMenuButton>
                 </Link>
               </SidebarMenuItem>
               <SidebarMenuItem>
-                 <Link href="/pattern-editor" legacyBehavior passHref>
-                    <SidebarMenuButton asChild isActive={pathname === '/pattern-editor'} tooltip="Pattern Editor">
-                      <a>
-                        <Shapes />
-                        Pattern Editor
-                      </a>
+                 <Link href="/pattern-editor">
+                    <SidebarMenuButton isActive={pathname === '/pattern-editor'} tooltip="Pattern Editor">
+                      <Shapes />
+                      Pattern Editor
                     </SidebarMenuButton>
                  </Link>
               </SidebarMenuItem>
               <SidebarMenuItem>
-                 <Link href="/data-exporter" legacyBehavior passHref>
-                    <SidebarMenuButton asChild isActive={pathname === '/data-exporter'} tooltip="Data Exporter">
-                      <a>
-                        <Download />
-                        Data Exporter
-                      </a>
+                 <Link href="/data-exporter">
+                    <SidebarMenuButton isActive={pathname === '/data-exporter'} tooltip="Data Exporter">
+                      <Download />
+                      Data Exporter
                     </SidebarMenuButton>
                  </Link>
               </SidebarMenuItem>
