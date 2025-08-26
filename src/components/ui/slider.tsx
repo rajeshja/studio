@@ -6,6 +6,7 @@ import { Minus, Plus } from "lucide-react"
 
 import { cn } from "@/lib/utils"
 import { Button } from "./button"
+import { Input } from "./input"
 
 const Slider = React.forwardRef<
   React.ElementRef<typeof SliderPrimitive.Root>,
@@ -17,11 +18,10 @@ const Slider = React.forwardRef<
   const handleMinusClick = () => {
     if (disabled || !onValueChange || !value) return;
     if (isRange) {
-      // For range sliders, we assume we adjust the first value.
       const newValue = Math.max(min, value[0] - step);
       onValueChange([newValue, value[1]]);
     } else {
-      const newValue = Math.max(min, value[0] - step);
+      const newValue = Math.max(min, (value?.[0] || 0) - step);
       onValueChange([newValue]);
     }
   };
@@ -29,14 +29,35 @@ const Slider = React.forwardRef<
   const handlePlusClick = () => {
     if (disabled || !onValueChange || !value) return;
     if (isRange) {
-      // For range sliders, we assume we adjust the second value.
       const newValue = Math.min(max, value[1] + step);
       onValueChange([value[0], newValue]);
     } else {
-      const newValue = Math.min(max, value[0] + step);
+      const newValue = Math.min(max, (value?.[0] || 0) + step);
       onValueChange([newValue]);
     }
   };
+
+  const handleInputChange = (index: number, inputValue: string) => {
+    if (disabled || !onValueChange || !value) return;
+    const parsedValue = parseInt(inputValue, 10);
+    if (isNaN(parsedValue)) return;
+
+    const clampedValue = Math.max(min, Math.min(max, parsedValue));
+
+    if (isRange) {
+      const newValues = [...value];
+      newValues[index] = clampedValue;
+      if (index === 0 && newValues[0] > newValues[1]) {
+        newValues[1] = newValues[0];
+      }
+      if (index === 1 && newValues[1] < newValues[0]) {
+        newValues[0] = newValues[1];
+      }
+      onValueChange(newValues);
+    } else {
+      onValueChange([clampedValue]);
+    }
+  }
 
   return (
     <div className="flex items-center gap-2">
@@ -64,6 +85,23 @@ const Slider = React.forwardRef<
        <Button variant="outline" size="icon" className="h-6 w-6" onClick={handlePlusClick} disabled={disabled || (value && (isRange ? value[1] >= max : value[0] >= max))}>
         <Plus className="h-4 w-4" />
       </Button>
+      {Array.isArray(value) && (
+        <div className={cn("flex gap-2", isRange ? "w-28" : "w-14")}>
+          {value.map((val, index) => (
+            <Input
+              key={index}
+              type="number"
+              value={val}
+              onChange={(e) => handleInputChange(index, e.target.value)}
+              className="h-8 w-14 text-center"
+              min={min}
+              max={max}
+              step={step}
+              disabled={disabled}
+            />
+          ))}
+        </div>
+      )}
     </div>
   )
 })
