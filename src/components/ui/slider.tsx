@@ -39,7 +39,7 @@ const Slider = React.forwardRef<
 
   const handleInputChange = (index: number, inputValue: string) => {
     if (disabled || !onValueChange || !value) return;
-    const parsedValue = parseInt(inputValue, 10);
+    const parsedValue = parseFloat(inputValue);
     if (isNaN(parsedValue)) return;
 
     const clampedValue = Math.max(min, Math.min(max, parsedValue));
@@ -86,14 +86,14 @@ const Slider = React.forwardRef<
         <Plus className="h-4 w-4" />
       </Button>
       {Array.isArray(value) && (
-        <div className={cn("flex gap-2", isRange ? "w-28" : "w-14")}>
+        <div className={cn("flex gap-2", isRange ? "w-36" : "w-16")}>
           {value.map((val, index) => (
             <Input
               key={index}
               type="number"
               value={val}
               onChange={(e) => handleInputChange(index, e.target.value)}
-              className="h-8 w-14 text-center"
+              className="h-8 w-16 text-center"
               min={min}
               max={max}
               step={step}
