@@ -26,7 +26,7 @@ export async function getProductCatalog(config: any, forceRefresh: boolean = fal
 const sleep = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 
 export async function generateTransactions(config: any) {
-  const products = await getProduct_catalog(config);
+  const products = await getProductCatalog(config);
   const { timeRange } = config.timeSettings;
   const { storeFormats } = config.storeNetwork;
   const { segments } = config.customerBehavior;
