@@ -26,7 +26,7 @@ export async function getProductCatalog(config: any, forceRefresh: boolean = fal
 const sleep = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 
 export async function generateTransactions(config: any) {
-  const products = await getProductCatalog(config);
+  const products = await getProduct_catalog(config);
   const { timeRange } = config.timeSettings;
   const { storeFormats } = config.storeNetwork;
   const { segments } = config.customerBehavior;
@@ -44,8 +44,9 @@ export async function generateTransactions(config: any) {
   const diffTime = Math.abs(endDate.getTime() - startDate.getTime());
   const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
   
-  // Let's aim for about 5 transactions per store per day on average
-  const totalTransactions = totalStores * diffDays * 5;
+  // Let's aim for about 1 transaction per store per day on average to avoid timeouts
+  // This is a more reasonable number for a web-based generation tool.
+  const totalTransactions = totalStores * diffDays * 1;
   
   console.log(`Generating ${totalTransactions} transactions over ${diffDays} days for ${totalStores} stores.`);
 
