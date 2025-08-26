@@ -1,3 +1,4 @@
+
 "use client"
 
 import * as React from "react"
@@ -206,7 +207,7 @@ const Sidebar = React.forwardRef<
             }
             side={side}
           >
-            <SheetHeader className="sr-only">
+            <SheetHeader className="p-2">
               <SheetTitle>Navigation Menu</SheetTitle>
             </SheetHeader>
             <div className="flex h-full w-full flex-col">{children}</div>

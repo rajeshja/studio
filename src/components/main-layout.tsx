@@ -2,6 +2,7 @@
 "use client";
 
 import * as React from "react";
+import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
   SidebarProvider,
@@ -42,22 +43,34 @@ export function MainLayout({ children }: { children: React.ReactNode }) {
           <SidebarContent className="flex-1 p-2">
             <SidebarMenu>
               <SidebarMenuItem>
-                <SidebarMenuButton href="/" isActive={pathname === '/'} tooltip="Dashboard">
-                  <LayoutDashboard />
-                  Dashboard
-                </SidebarMenuButton>
+                <Link href="/" legacyBehavior passHref>
+                  <SidebarMenuButton asChild isActive={pathname === '/'} tooltip="Dashboard">
+                    <a>
+                      <LayoutDashboard />
+                      Dashboard
+                    </a>
+                  </SidebarMenuButton>
+                </Link>
               </SidebarMenuItem>
               <SidebarMenuItem>
-                <SidebarMenuButton href="/pattern-editor" isActive={pathname === '/pattern-editor'} tooltip="Pattern Editor">
-                  <Shapes />
-                  Pattern Editor
-                </SidebarMenuButton>
+                 <Link href="/pattern-editor" legacyBehavior passHref>
+                    <SidebarMenuButton asChild isActive={pathname === '/pattern-editor'} tooltip="Pattern Editor">
+                      <a>
+                        <Shapes />
+                        Pattern Editor
+                      </a>
+                    </SidebarMenuButton>
+                 </Link>
               </SidebarMenuItem>
               <SidebarMenuItem>
-                <SidebarMenuButton href="/data-exporter" isActive={pathname === '/data-exporter'} tooltip="Data Exporter">
-                  <Download />
-                  Data Exporter
-                </SidebarMenuButton>
+                 <Link href="/data-exporter" legacyBehavior passHref>
+                    <SidebarMenuButton asChild isActive={pathname === '/data-exporter'} tooltip="Data Exporter">
+                      <a>
+                        <Download />
+                        Data Exporter
+                      </a>
+                    </SidebarMenuButton>
+                 </Link>
               </SidebarMenuItem>
             </SidebarMenu>
           </SidebarContent>
