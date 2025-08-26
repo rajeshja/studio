@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useEffect } from "react";
@@ -9,7 +10,7 @@ import { SeasonalPatterns } from "@/components/dashboard/seasonal-patterns";
 import { ExternalFactors } from "@/components/dashboard/external-factors";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
-import { PlayCircle } from "lucide-react";
+import { PlayCircle, Save, Loader } from "lucide-react";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -21,10 +22,16 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
+import { useConfig } from "@/context/config-context";
+import { getProductCatalog } from "@/services/generation-service";
+import { toast } from "@/hooks/use-toast";
+
 
 export default function Home() {
   const [isGenerating, setIsGenerating] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
   const [progress, setProgress] = useState(0);
+  const { config } = useConfig();
 
   useEffect(() => {
     let timer: NodeJS.Timeout;
@@ -46,6 +53,53 @@ export default function Home() {
     console.log("Generating dataset...");
   };
 
+  const handleSaveConfig = async () => {
+    setIsSaving(true);
+    toast({
+        title: "Preparing configuration file...",
+        description: "Fetching AI-generated product catalog.",
+    });
+
+    try {
+      // Ensure we have the product catalog to save
+      const productCatalog = await getProductCatalog(config);
+
+      const fullConfig = {
+        ...config,
+        aiGeneratedProductCatalog: productCatalog
+      };
+
+      const fileContent = JSON.stringify(fullConfig, null, 2);
+      const mimeType = "application/json";
+      const fileExtension = "json";
+
+      const blob = new Blob([fileContent], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `retailsim-config.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      
+       toast({
+        title: "Configuration Saved",
+        description: "Your configuration file has been downloaded.",
+      });
+
+    } catch (error) {
+      console.error("Failed to save configuration:", error);
+      toast({
+        variant: "destructive",
+        title: "Save Failed",
+        description: "Could not save the configuration. Please try again.",
+      });
+    } finally {
+      setIsSaving(false);
+    }
+  }
+
   return (
     <div className="flex flex-col gap-8">
       <div className="flex flex-col gap-2">
@@ -66,7 +120,11 @@ export default function Home() {
           <ExternalFactors />
         </div>
       </div>
-      <div className="flex justify-end mt-4">
+      <div className="flex justify-end items-center gap-4 mt-4">
+        <Button variant="outline" size="lg" onClick={handleSaveConfig} disabled={isSaving}>
+          {isSaving ? <Loader className="mr-2 h-5 w-5 animate-spin" /> : <Save className="mr-2 h-5 w-5" />}
+          Save Configuration
+        </Button>
         <AlertDialog>
           <AlertDialogTrigger asChild>
             <Button size="lg" className="bg-accent hover:bg-accent/90 text-accent-foreground">
