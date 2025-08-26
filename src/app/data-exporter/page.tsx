@@ -18,8 +18,39 @@ export default function DataExporterPage() {
       title: "Download Started",
       description: `Your data is being prepared as a ${format.toUpperCase()} file.`,
     });
-    // In a real application, this would trigger an API call to get the data.
-    // For this prototype, we'll just show a notification.
+
+    // In a real application, this would be the generated dataset.
+    const sampleData = [
+      { id: 1, product: "Widget A", sales: 150 },
+      { id: 2, product: "Widget B", sales: 200 },
+      { id: 3, product: "Widget C", sales: 120 },
+    ];
+
+    let fileContent = "";
+    let mimeType = "";
+    let fileExtension = "";
+
+    if (format === "csv") {
+      const header = Object.keys(sampleData[0]).join(",");
+      const rows = sampleData.map(row => Object.values(row).join(",")).join("\n");
+      fileContent = `${header}\n${rows}`;
+      mimeType = "text/csv";
+      fileExtension = "csv";
+    } else if (format === "json") {
+      fileContent = JSON.stringify(sampleData, null, 2);
+      mimeType = "application/json";
+      fileExtension = "json";
+    }
+
+    const blob = new Blob([fileContent], { type: mimeType });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `retailsim-data.${fileExtension}`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
   };
 
   return (
