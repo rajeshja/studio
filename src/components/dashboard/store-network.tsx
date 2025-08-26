@@ -22,6 +22,7 @@ import {
 import { Store, RefreshCw } from "lucide-react";
 import Image from "next/image";
 import { Button } from "../ui/button";
+import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from 'recharts';
 
 const initialStoreFormats = [
   { name: "Supermarket", count: 80, sizeMin: 20000, sizeMax: 60000 },
@@ -37,6 +38,8 @@ const initialGeoClusters = [
   { name: "West", stores: 35, climate: "Varied" },
   { name: "Southwest", stores: 25, climate: "Arid" },
 ];
+
+const DISTRIBUTION_COLORS = ['#29ABE2', '#3F51B5', '#E0F7FA'];
 
 export function StoreNetwork() {
   const [totalStores, setTotalStores] = useState(150);
@@ -71,6 +74,7 @@ export function StoreNetwork() {
 
   const totalFormatCount = storeFormats.reduce((sum, f) => sum + f.count, 0);
   const totalDistribution = Object.values(distribution).reduce((sum, v) => sum + v, 0);
+  const distributionData = Object.entries(distribution).map(([name, value]) => ({ name: name.charAt(0).toUpperCase() + name.slice(1), value }));
 
   return (
     <Card>
@@ -107,7 +111,16 @@ export function StoreNetwork() {
               )}
             </div>
           <div className="p-4 bg-muted/50 rounded-lg flex items-center gap-6">
-            <div className="w-24 h-24 bg-background rounded-full flex items-center justify-center text-xs text-muted-foreground">Pie Chart</div>
+            <div className="w-24 h-24">
+              <ResponsiveContainer width="100%" height="100%">
+                <PieChart>
+                  <Pie data={distributionData} dataKey="value" nameKey="name" cx="50%" cy="50%" outerRadius={40} fill="#8884d8">
+                    {distributionData.map((entry, index) => <Cell key={`cell-${index}`} fill={DISTRIBUTION_COLORS[index % DISTRIBUTION_COLORS.length]} />)}
+                  </Pie>
+                  <Tooltip formatter={(value) => `${value}%`}/>
+                </PieChart>
+              </ResponsiveContainer>
+            </div>
             <div className="flex-1 grid gap-3">
               <div>
                 <Label className="text-sm font-normal">Urban ({distribution.urban}%)</Label>

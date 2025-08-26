@@ -20,6 +20,8 @@ import { Slider } from "@/components/ui/slider";
 import { Package, RefreshCw } from "lucide-react";
 import { Switch } from "../ui/switch";
 import { Button } from "../ui/button";
+import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip, Legend } from 'recharts';
+
 
 const initialCategories = [
     { 
@@ -39,10 +41,10 @@ const initialCategories = [
 ];
 
 const initialBrands = [
-  { name: "National Brands", percentage: 60 },
-  { name: "Private Label", percentage: 25 },
-  { name: "Regional", percentage: 10 },
-  { name: "Premium", percentage: 5 },
+  { name: "National Brands", percentage: 60, color: "#29ABE2" },
+  { name: "Private Label", percentage: 25, color: "#3F51B5" },
+  { name: "Regional", percentage: 10, color: "#E0F7FA" },
+  { name: "Premium", percentage: 5, color: "#8dd1e1" },
 ]
 
 export function ProductCatalog() {
@@ -50,7 +52,7 @@ export function ProductCatalog() {
   const [categories, setCategories] = useState(initialCategories);
   const [brands, setBrands] = useState(initialBrands);
 
-  const rebalancePercentages = (items: {percentage: number}[], setter: Function) => {
+  const rebalancePercentages = (items: any[], setter: Function, parentIndex?: number) => {
     const total = items.reduce((sum, item) => sum + item.percentage, 0);
     if (total === 0 || total === 100) return;
 
@@ -61,7 +63,14 @@ export function ProductCatalog() {
       const diff = 100 - rebalancedTotal;
       rebalanced[0].percentage += diff;
     }
-    setter(rebalanced);
+
+    if (parentIndex !== undefined) {
+      const newCategories = [...categories];
+      newCategories[parentIndex].subcategories = rebalanced;
+      setCategories(newCategories);
+    } else {
+      setter(rebalanced);
+    }
   };
 
   const handleCategoryPercentageChange = (index: number, value: number) => {
@@ -126,7 +135,9 @@ export function ProductCatalog() {
             )}
           </div>
           <Accordion type="single" collapsible className="w-full">
-            {categories.map((cat, catIndex) => (
+            {categories.map((cat, catIndex) => {
+              const totalSubCategoryPercentage = cat.subcategories.reduce((sum, s) => sum + s.percentage, 0);
+              return (
               <AccordionItem value={cat.name} key={cat.name}>
                 <AccordionTrigger>
                   <div className="flex justify-between items-center w-full pr-4">
@@ -144,7 +155,15 @@ export function ProductCatalog() {
                   </div>
                   {cat.subcategories && cat.subcategories.length > 0 && (
                      <div className="space-y-4 pt-2 border-t">
-                      <h4 className="font-semibold text-sm">Subcategories</h4>
+                      <div className="flex justify-between items-center">
+                        <h4 className="font-semibold text-sm">Subcategories ({totalSubCategoryPercentage}%)</h4>
+                        {totalSubCategoryPercentage !== 100 && (
+                          <Button variant="outline" size="sm" onClick={() => rebalancePercentages(cat.subcategories, setCategories, catIndex)}>
+                            <RefreshCw className="mr-2 h-4 w-4" />
+                            Rebalance
+                          </Button>
+                        )}
+                      </div>
                       {cat.subcategories.map((sub, subIndex) => (
                         <div key={sub.name} className="space-y-3">
                            <div className="flex justify-between items-center w-full">
@@ -171,7 +190,7 @@ export function ProductCatalog() {
                   )}
                 </AccordionContent>
               </AccordionItem>
-            ))}
+            )})}
           </Accordion>
         </div>
 
@@ -186,7 +205,17 @@ export function ProductCatalog() {
             )}
           </div>
           <div className="p-4 bg-muted/50 rounded-lg flex items-center gap-6">
-            <div className="w-24 h-24 bg-background rounded-full flex items-center justify-center text-xs text-muted-foreground">Pie Chart</div>
+            <div className="w-40 h-40">
+              <ResponsiveContainer width="100%" height="100%">
+                  <PieChart>
+                    <Pie data={brands} dataKey="percentage" nameKey="name" cx="50%" cy="50%" innerRadius={30} outerRadius={50} paddingAngle={2}>
+                      {brands.map((entry, index) => <Cell key={`cell-${index}`} fill={entry.color} />)}
+                    </Pie>
+                    <Tooltip formatter={(value) => `${value}%`} />
+                    <Legend iconType="circle" />
+                  </PieChart>
+                </ResponsiveContainer>
+            </div>
             <div className="flex-1 grid gap-3">
               {brands.map((brand, index) => (
                  <div key={brand.name}>
