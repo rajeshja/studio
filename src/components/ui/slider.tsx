@@ -12,7 +12,7 @@ const Slider = React.forwardRef<
   React.ComponentPropsWithoutRef<typeof SliderPrimitive.Root>
 >(({ className, ...props }, ref) => {
   const { value, onValueChange, min = 0, max = 100, step = 1, disabled } = props;
-  const isRange = Array.isArray(value);
+  const isRange = Array.isArray(value) && value.length > 1;
 
   const handleMinusClick = () => {
     if (disabled || !onValueChange || !value) return;
@@ -40,7 +40,7 @@ const Slider = React.forwardRef<
 
   return (
     <div className="flex items-center gap-2">
-      <Button variant="outline" size="icon" className="h-6 w-6" onClick={handleMinusClick} disabled={disabled}>
+      <Button variant="outline" size="icon" className="h-6 w-6" onClick={handleMinusClick} disabled={disabled || (value && value[0] <= min)}>
         <Minus className="h-4 w-4" />
       </Button>
       <SliderPrimitive.Root
@@ -54,16 +54,14 @@ const Slider = React.forwardRef<
         <SliderPrimitive.Track className="relative h-2 w-full grow overflow-hidden rounded-full bg-secondary">
           <SliderPrimitive.Range className="absolute h-full bg-primary" />
         </SliderPrimitive.Track>
-        {isRange ? (
-          <>
-            <SliderPrimitive.Thumb className="block h-5 w-5 rounded-full border-2 border-primary bg-background ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50" />
-            <SliderPrimitive.Thumb className="block h-5 w-5 rounded-full border-2 border-primary bg-background ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50" />
-          </>
-        ) : (
-          <SliderPrimitive.Thumb className="block h-5 w-5 rounded-full border-2 border-primary bg-background ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50" />
-        )}
+        {Array.isArray(value) && value.map((_, i) => (
+          <SliderPrimitive.Thumb 
+            key={i}
+            className="block h-5 w-5 rounded-full border-2 border-primary bg-background ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50" 
+          />
+        ))}
       </SliderPrimitive.Root>
-       <Button variant="outline" size="icon" className="h-6 w-6" onClick={handlePlusClick} disabled={disabled}>
+       <Button variant="outline" size="icon" className="h-6 w-6" onClick={handlePlusClick} disabled={disabled || (value && (isRange ? value[1] >= max : value[0] >= max))}>
         <Plus className="h-4 w-4" />
       </Button>
     </div>
