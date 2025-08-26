@@ -10,8 +10,8 @@ import { Product } from "@/ai/schemas/product-catalog-schema";
 
 let productCatalogCache: Product[] | null = null;
 
-async function getProductCatalog(config: any): Promise<Product[]> {
-  if (productCatalogCache) {
+export async function getProductCatalog(config: any, forceRefresh: boolean = false): Promise<Product[]> {
+  if (productCatalogCache && !forceRefresh) {
     return productCatalogCache;
   }
   
@@ -22,7 +22,10 @@ async function getProductCatalog(config: any): Promise<Product[]> {
   return productCatalogCache;
 }
 
-export async function generateTransactions(config: any) {
+// Helper to sleep for a short duration to allow UI updates
+const sleep = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
+
+export async function generateTransactions(config: any, onProgress: (progress: number) => void) {
   const products = await getProductCatalog(config);
   const { timeRange } = config.timeSettings;
   const { storeFormats } = config.storeNetwork;
@@ -43,6 +46,7 @@ export async function generateTransactions(config: any) {
   
   // Let's aim for about 5 transactions per store per day on average
   const totalTransactions = totalStores * diffDays * 5;
+  const batchSize = 500; // Generate in batches to avoid blocking
   
   console.log(`Generating ${totalTransactions} transactions over ${diffDays} days for ${totalStores} stores.`);
 
@@ -50,7 +54,6 @@ export async function generateTransactions(config: any) {
     const transactionId = `TXN-${Date.now()}-${i}`;
     const storeId = storeIds[Math.floor(Math.random() * storeIds.length)];
     
-    // Generate a random timestamp within the date range
     const randomTimestamp = new Date(startDate.getTime() + Math.random() * (endDate.getTime() - startDate.getTime()));
     
     const customerSegment = segments[Math.floor(Math.random() * segments.length)];
@@ -62,7 +65,7 @@ export async function generateTransactions(config: any) {
     for (let j = 0; j < basketSize; j++) {
         if (products.length === 0) continue;
         const product = products[Math.floor(Math.random() * products.length)];
-        const quantity = Math.floor(Math.random() * 3) + 1; // 1 to 3 items
+        const quantity = Math.floor(Math.random() * 3) + 1;
         const price = product.price;
         items.push({
             sku: product.sku,
@@ -81,7 +84,14 @@ export async function generateTransactions(config: any) {
         items,
       });
     }
-  }
 
+    if (i % batchSize === 0) {
+      const progress = (i / totalTransactions) * 100;
+      onProgress(progress);
+      await sleep(50); // Allow event loop to process
+    }
+  }
+  
+  onProgress(100);
   return transactions;
 }
