@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
@@ -22,6 +22,16 @@ export default function DataExporterPage() {
 
   const { config } = useConfig();
 
+  useEffect(() => {
+    let timer: NodeJS.Timeout;
+    if (loading && stage === 'transactions' && progress < 99) {
+        timer = setTimeout(() => {
+            setProgress(prev => Math.min(prev + 1, 99)); // Simulate progress
+        }, 100);
+    }
+    return () => clearTimeout(timer);
+  }, [loading, stage, progress]);
+
   const handleDownload = async () => {
     setLoading(true);
     setProgress(0);
@@ -40,11 +50,10 @@ export default function DataExporterPage() {
         description: "Now generating transaction data.",
       });
 
-      // Step 2: Generate Transactions in Batches
+      // Step 2: Generate Transactions
       setStage("transactions");
-      const generatedTransactions = await generateTransactions(config, (p) => {
-        setProgress(p);
-      });
+      const generatedTransactions = await generateTransactions(config);
+      setProgress(100); // Generation complete
 
       // Step 3: Prepare and Download File
       setStage("downloading");
@@ -84,7 +93,7 @@ export default function DataExporterPage() {
       a.href = url;
       a.download = `retailsim-data.${fileExtension}`;
       document.body.appendChild(a);
-      a.click();
+a.click();
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
       
@@ -100,6 +109,7 @@ export default function DataExporterPage() {
       setStage("idle");
     } finally {
       setLoading(false);
+      setProgress(0);
     }
   };
 
@@ -110,7 +120,7 @@ export default function DataExporterPage() {
       case 'catalog':
         return 'Generating Catalog...';
       case 'transactions':
-        return `Generating Transactions... ${progress.toFixed(0)}%`;
+         return `Generating Transactions... ${progress.toFixed(0)}%`;
       case 'downloading':
         return 'Preparing Download...';
       case 'done':
@@ -159,9 +169,9 @@ export default function DataExporterPage() {
           </div>
           
           <div className="space-y-4">
-            <Button size="lg" onClick={handleDownload} disabled={loading}>
-              {loading && stage !== 'transactions' && <Loader className="mr-2 h-5 w-5 animate-spin" />}
-              {loading && stage === 'transactions' ? null : <Download className="mr-2 h-5 w-5" />}
+             <Button size="lg" onClick={handleDownload} disabled={loading}>
+              {loading && !['transactions', 'done'].includes(stage) && <Loader className="mr-2 h-5 w-5 animate-spin" />}
+              {!loading && <Download className="mr-2 h-5 w-5" />}
               {getButtonText()}
             </Button>
             {loading && stage === "transactions" && (

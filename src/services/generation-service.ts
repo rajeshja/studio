@@ -25,7 +25,7 @@ export async function getProductCatalog(config: any, forceRefresh: boolean = fal
 // Helper to sleep for a short duration to allow UI updates
 const sleep = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 
-export async function generateTransactions(config: any, onProgress: (progress: number) => void) {
+export async function generateTransactions(config: any) {
   const products = await getProductCatalog(config);
   const { timeRange } = config.timeSettings;
   const { storeFormats } = config.storeNetwork;
@@ -46,7 +46,6 @@ export async function generateTransactions(config: any, onProgress: (progress: n
   
   // Let's aim for about 5 transactions per store per day on average
   const totalTransactions = totalStores * diffDays * 5;
-  const batchSize = 500; // Generate in batches to avoid blocking
   
   console.log(`Generating ${totalTransactions} transactions over ${diffDays} days for ${totalStores} stores.`);
 
@@ -84,14 +83,7 @@ export async function generateTransactions(config: any, onProgress: (progress: n
         items,
       });
     }
-
-    if (i % batchSize === 0) {
-      const progress = (i / totalTransactions) * 100;
-      onProgress(progress);
-      await sleep(50); // Allow event loop to process
-    }
   }
   
-  onProgress(100);
   return transactions;
 }
