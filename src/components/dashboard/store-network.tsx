@@ -42,10 +42,11 @@ const initialGeoClusters = [
 const DISTRIBUTION_COLORS = ['#29ABE2', '#3F51B5', '#E0F7FA'];
 
 export function StoreNetwork() {
-  const [totalStores, setTotalStores] = useState(150);
   const [distribution, setDistribution] = useState({ urban: 40, suburban: 40, rural: 20 });
   const [storeFormats, setStoreFormats] = useState(initialStoreFormats);
   
+  const totalStores = storeFormats.reduce((sum, f) => sum + f.count, 0);
+
   const handleFormatCountChange = (index: number, count: number) => {
     const newFormats = [...storeFormats];
     newFormats[index].count = count;
@@ -72,7 +73,6 @@ export function StoreNetwork() {
     setDistribution(rebalanced);
   };
 
-  const totalFormatCount = storeFormats.reduce((sum, f) => sum + f.count, 0);
   const totalDistribution = Object.values(distribution).reduce((sum, v) => sum + v, 0);
   const distributionData = Object.entries(distribution).map(([name, value]) => ({ name: name.charAt(0).toUpperCase() + name.slice(1), value }));
 
@@ -95,7 +95,8 @@ export function StoreNetwork() {
               id="store-count" 
               type="number" 
               value={totalStores}
-              onChange={(e) => setTotalStores(Number(e.target.value))}
+              readOnly
+              className="bg-muted"
             />
           </div>
         </div>
@@ -148,7 +149,7 @@ export function StoreNetwork() {
         </div>
 
         <div className="grid gap-3">
-          <Label>Store Formats ({totalFormatCount})</Label>
+          <Label>Store Formats ({totalStores})</Label>
           <Table>
             <TableHeader>
               <TableRow>
