@@ -1,14 +1,16 @@
+
 'use server';
 
 import { generateProductCatalog } from "@/ai/flows/generate-product-catalog-flow";
+import { Product } from "@/ai/schemas/product-catalog-schema";
 
 // This is a simplified programmatic data generation service.
 // In a real-world scenario, this would be much more complex,
 // involving detailed logic for each aspect of the configuration.
 
-let productCatalogCache: any[] | null = null;
+let productCatalogCache: Product[] | null = null;
 
-async function getProductCatalog(config: any) {
+async function getProductCatalog(config: any): Promise<Product[]> {
   if (productCatalogCache) {
     return productCatalogCache;
   }
